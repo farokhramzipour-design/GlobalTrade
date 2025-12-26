@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=gts_db
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    command: bash -c "alembic upgrade head && gunicorn -c gunicorn_conf.py app.main:app"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_SERVER=db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=gts_db
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
